@@ -2,6 +2,20 @@
 
 A Codex skill for choosing real photographs for websites. Compare the same photo behind a headline on desktop and mobile, adjust the crop and keep the photographer and source link with your selection.
 
+## Photo comparisons
+
+I recreated Instagram’s feed in **Dayframe** and YouTube’s video grid in **ViewTube**. **VibePlay** is my game hub.
+
+<p align="center">
+  <a href="docs/screenshots/dayframe-mobile.webp"><img src="docs/screenshots/dayframe-mobile.webp" width="31%" alt="Dayframe phone feed with a rowboat on Lago di Braies"></a>&nbsp;
+  <a href="docs/screenshots/viewtube-mobile.webp"><img src="docs/screenshots/viewtube-mobile.webp" width="31%" alt="ViewTube phone feed with a mountain behind the title Altitude"></a>&nbsp;
+  <a href="docs/screenshots/vibeplay-mobile.webp"><img src="docs/screenshots/vibeplay-mobile.webp" width="31%" alt="VibePlay phone cover with a biplane between the Cloud Courier title and Play now button"></a>
+</p>
+
+Dayframe keeps the caption off the lake. ViewTube sets the title against a dark ridge. VibePlay uses the open sky above the plane for the game title and the space below for the Play button.
+
+[Desktop views](docs/comparison.md) · [VibePlay redesign](docs/comparison.md#vibeplay) · [Credits](docs/credits.md)
+
 ## Install in Codex
 
 Ask Codex to install the [skill folder](skills/source-site-photos) from GitHub.

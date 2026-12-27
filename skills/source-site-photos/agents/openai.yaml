@@ -1,0 +1,4 @@
+interface:
+  display_name: "Source Site Photos"
+  short_description: "Find and compare real photos for responsive websites"
+  default_prompt: "Use $source-site-photos to find and visually compare real photos for this website, then check the selected photos on desktop and mobile."

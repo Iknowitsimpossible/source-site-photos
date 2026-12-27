@@ -1,0 +1,556 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+    />
+    <title>Photo shortlist</title>
+    <style>
+      :root {
+        --ink: #1f302b;
+        --muted: #54605b;
+        --paper: #f9f8f4;
+        --line: #dadcd4;
+        --green: #134d38;
+        --selected: #e0efd5;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        background: var(--paper);
+        color: var(--ink);
+        font:
+          15px/1.45 -apple-system,
+          BlinkMacSystemFont,
+          Segoe UI,
+          Arial,
+          sans-serif;
+        margin: 0;
+      }
+      main {
+        margin: auto;
+        max-width: 1570px;
+        padding: 32px clamp(15px, 4vw, 62px) 46px;
+      }
+      h1 {
+        font:
+          normal clamp(34px, 4.3vw, 57px)/1.08 Georgia,
+          serif;
+        margin: 13px 0 15px;
+        letter-spacing: -0.045em;
+        overflow-wrap: anywhere;
+      }
+      .top,
+      .mast,
+      .note,
+      .line,
+      .bar,
+      .group,
+      footer {
+        display: flex;
+        gap: 12px;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .top {
+        border-bottom: 1px solid var(--line);
+        padding-bottom: 17px;
+      }
+      .mast {
+        font-size: 14px;
+        font-weight: 650;
+        gap: 8px;
+      }
+      .mast svg {
+        color: var(--green);
+      }
+      .source {
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .note {
+        padding: 13px 0 6px;
+      }
+      .note p {
+        font-size: 13px;
+        color: var(--muted);
+        margin: 4px 0;
+      }
+      .bar {
+        gap: 12px;
+        margin: 4px 0 21px;
+      }
+      .group {
+        gap: 5px;
+        justify-content: start;
+      }
+      button,
+      input,
+      a {
+        font: inherit;
+        color: inherit;
+      }
+      button,
+      input {
+        font-size: 14px;
+        border: 1px solid var(--line);
+        border-radius: 7px;
+        background: transparent;
+        padding: 9px 12px;
+        color: var(--ink);
+      }
+      button {
+        cursor: pointer;
+      }
+      button:hover {
+        background: #eeeee7;
+      }
+      button:focus-visible,
+      input:focus-visible,
+      a:focus-visible {
+        outline: 3px solid #007654;
+        outline-offset: 3px;
+      }
+      button[aria-pressed='true'],
+      button.primary {
+        background: var(--green);
+        color: white;
+        border-color: var(--green);
+      }
+      button:disabled {
+        background: transparent;
+        border: 1px solid var(--line);
+        color: #747873;
+        cursor: default;
+      }
+      input {
+        background: white;
+        width: min(250px, 44vw);
+      }
+      label {
+        font-size: 13px;
+        margin-right: 4px;
+        color: var(--muted);
+      }
+      a {
+        text-underline-offset: 3px;
+      }
+      #grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 26px 23px;
+      }
+      article {
+        min-width: 0;
+      }
+      .pair {
+        display: grid;
+        grid-template-columns: var(--cols);
+        gap: 5px;
+        align-items: center;
+      }
+      .shot {
+        position: relative;
+        aspect-ratio: var(--wide);
+        background: #e7e6e1;
+        container-type: inline-size;
+        overflow: hidden;
+        border-radius: 6px;
+        min-width: 0;
+      }
+      .shot.narrow {
+        aspect-ratio: var(--mobile);
+      }
+      .shot img {
+        width: 100%;
+        height: 100%;
+        display: block;
+        object-fit: cover;
+        object-position: var(--pos, 50% 50%);
+        cursor: crosshair;
+      }
+      .shot span {
+        display: flex;
+        align-items: center;
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        padding: 7%;
+        color: #fff;
+        background: linear-gradient(90deg, #0008, #0001 88%);
+        font:
+          normal 8.4cqw/1.05 Georgia,
+          serif;
+        letter-spacing: -0.03em;
+        text-shadow: 0 1px 8px #0002;
+        overflow-wrap: anywhere;
+      }
+      .shot span:has(b:empty) {
+        display: none;
+      }
+      #grid[data-side='right'] .shot span {
+        justify-content: end;
+        text-align: right;
+      }
+      #grid[data-side='right'] .shot.wide span {
+        background: linear-gradient(270deg, #0008, #0001 88%);
+      }
+      .shot.narrow span {
+        padding-inline: 9%;
+      }
+      #side {
+        font-size: 13px;
+      }
+      @media (max-width: 460px) {
+        .bar .group:last-child {
+          display: grid;
+          grid-template-columns: auto minmax(0, 1fr) auto;
+        }
+        .bar .group:last-child input {
+          width: 100%;
+          grid-column: 2/4;
+        }
+        .bar #side {
+          grid-column: 1/3;
+        }
+        .bar #reset {
+          grid-column: 3;
+          grid-row: 2;
+        }
+      }
+
+      .shot span b {
+        font-weight: inherit;
+        max-width: 62%;
+      }
+      .shot.narrow span {
+        padding: 10% 8%;
+        font-size: 13cqw;
+        align-items: end;
+        background: linear-gradient(0deg, #0008, transparent 87%);
+      }
+      .shot.narrow span b {
+        max-width: 100%;
+      }
+      .line {
+        padding: 12px 0 0;
+        align-items: flex-start;
+        flex-wrap: nowrap;
+        gap: 10px;
+      }
+      .credit {
+        font-size: 14px;
+        font-weight: 600;
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
+      .num {
+        font:
+          12px ui-monospace,
+          monospace;
+        border-radius: 4px;
+        background: #ecebe5;
+        display: inline-block;
+        padding: 4px 7px;
+        align-self: flex-start;
+      }
+      .details {
+        flex: auto;
+        min-width: 0;
+        line-height: 1.4;
+      }
+      .info {
+        font-size: 12px;
+        margin-top: 2px;
+        color: var(--muted);
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      .pick {
+        padding: 6px 12px;
+        font-size: 13px;
+        min-width: 78px;
+      }
+      .pick[aria-pressed='true'] {
+        background: var(--selected);
+        border-color: #b8ccb1;
+        color: #18462f;
+      }
+      #grid[data-mode='wide'] .pair,
+      #grid[data-mode='phone'] .pair,
+      #grid[data-mode='original'] .pair {
+        grid-template-columns: 100%;
+      }
+      #grid[data-mode='wide'] .narrow,
+      #grid[data-mode='original'] .narrow,
+      #grid[data-mode='phone'] .wide,
+      #grid[data-mode='original'] span {
+        display: none;
+      }
+      #grid[data-mode='original'] .wide {
+        aspect-ratio: 3/2;
+      }
+      #grid[data-mode='original'] img {
+        object-fit: contain;
+        object-position: center;
+        cursor: default;
+      }
+      #grid[data-mode='phone'] {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      footer {
+        border-top: 1px solid var(--line);
+        margin-top: 26px;
+        padding-top: 18px;
+        font-size: 13px;
+        color: var(--muted);
+      }
+      footer .primary {
+        padding: 9px 15px;
+      }
+      @media (max-width: 820px) {
+        main {
+          padding-top: 20px;
+        }
+        #grid,
+        #grid[data-mode='phone'] {
+          grid-template-columns: 1fr;
+        }
+        .top {
+          gap: 8px;
+        }
+        .note {
+          align-items: start;
+          gap: 0;
+          flex-direction: column;
+        }
+        .bar {
+          margin-top: 12px;
+        }
+        .group {
+          gap: 4px;
+          flex-wrap: wrap;
+        }
+        .group button {
+          padding: 9px;
+          font-size: 13px;
+        }
+        .source {
+          font-size: 12px;
+        }
+        .bar input {
+          flex: 1;
+          width: 100px;
+        }
+        .bar .group:last-child {
+          width: 100%;
+        }
+        .pick {
+          min-width: 65px;
+        }
+        .note p {
+          font-size: 12px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header class="top">
+        <div class="mast">
+          <svg
+            aria-hidden="true"
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.65"
+          >
+            <rect x="2" y="3" width="20" height="18" rx="3" />
+            <path d="m2 16 6-6 6 6 4-3 4 4" />
+            <circle cx="15" cy="8" r="1.6" /></svg
+          >Photo shortlist
+        </div>
+        <div class="source" id="source"></div>
+      </header>
+      <section aria-label="Review controls">
+        <div class="note">
+          <h1 id="query"></h1>
+          <p id="count"></p>
+        </div>
+        <div class="bar">
+          <div role="group" aria-label="Preview layout" class="group" id="layouts">
+            <button data-mode="pair" aria-pressed="true">Both crops</button>
+            <button data-mode="wide" aria-pressed="false">Desktop</button>
+            <button data-mode="phone" aria-pressed="false">Phone</button>
+            <button data-mode="original" aria-pressed="false">Original</button>
+          </div>
+          <div class="group">
+            <label for="headline">Headline</label
+            ><input id="headline" placeholder="Try your copy" maxlength="90" /><button
+              id="side"
+              aria-label="Switch headline side"
+            >
+              Text left</button
+            ><button id="reset" title="Center all photos">Reset crops</button>
+          </div>
+        </div>
+      </section>
+      <section id="grid" data-mode="pair" aria-label="Photo candidates"></section>
+      <footer>
+        <div>Click a photo to adjust the framing. Save your picks as JSON before leaving.</div>
+        <button id="download" class="primary" disabled>Save picks</button>
+      </footer>
+    </main>
+    <script type="application/json" id="data">
+      /*PHOTO_BOARD_DATA*/
+    </script>
+    <script>
+      const board = JSON.parse(document.getElementById('data').textContent)
+      const $ = (s) => document.querySelector(s)
+      const build = (tag, parent, cls = '', text = '') => {
+        const node = document.createElement(tag)
+        if (cls) node.className = cls
+        node.textContent = text
+        parent.append(node)
+        return node
+      }
+      function link(parent, text, href) {
+        const a = build('a', parent, '', text)
+        a.href = href
+        a.target = '_blank'
+        a.rel = 'noreferrer noopener'
+        return a
+      }
+      const grid = $('#grid')
+      const ratio = (s) => s.split(':').reduce((a, b) => +a / +b)
+      grid.style.setProperty('--wide', board.wide.replace(':', '/'))
+      grid.style.setProperty('--mobile', board.phone.replace(':', '/'))
+      grid.style.setProperty('--cols', ratio(board.wide) + 'fr ' + ratio(board.phone) + 'fr')
+      if (board.source === 'pexels')
+        link($('#source'), 'Photos provided by Pexels', 'https://www.pexels.com/')
+      else if (board.source === 'wordpress')
+        link($('#source'), 'WordPress Photo Directory · CC0', 'https://wordpress.org/photos/license/')
+      else $('#source').textContent = 'Local photographs'
+      $('#query').textContent = board.query.slice(0, 1).toUpperCase() + board.query.slice(1)
+      document.title = $('#query').textContent + ' · Photo shortlist'
+      $('#count').textContent =
+        board.pictures.length +
+        ' photo' +
+        (board.pictures.length === 1 ? '' : 's') +
+        '  ·  Desktop ' +
+        board.wide +
+        '  /  Phone ' +
+        board.phone
+      const title = $('#headline')
+      title.value = board.headline
+      title.addEventListener('input', () => {
+        grid.querySelectorAll('.shot b').forEach((node) => {
+          node.textContent = title.value
+        })
+      })
+      grid.dataset.side = 'left'
+      $('#side').onclick = () => {
+        const side = grid.dataset.side === 'left' ? 'right' : 'left'
+        grid.dataset.side = side
+        $('#side').textContent = 'Text ' + side
+      }
+      const choices = new Set()
+      const download = $('#download')
+      function update() {
+        download.disabled = !choices.size
+        download.textContent = choices.size ? 'Save picks (' + choices.size + ')' : 'Save picks'
+      }
+      const positions = new Map()
+      function frame(n, wrapper, x, y) {
+        const value =
+          Math.round(Math.max(0, Math.min(100, x))) + '% ' + Math.round(Math.max(0, Math.min(100, y))) + '%'
+        wrapper.style.setProperty('--pos', value)
+        positions.set(n, value)
+      }
+      for (const pic of board.pictures) {
+        const article = build('article', grid)
+        article.setAttribute('aria-label', 'Photo ' + pic.no)
+        const pair = build('div', article, 'pair')
+        frame(pic.no, pair, 50, 50)
+        for (const mode of ['wide', 'narrow']) {
+          const shot = build('div', pair, 'shot ' + mode)
+          const img = build('img', shot)
+          img.src = pic.data
+          img.alt = mode === 'wide' ? pic.description : ''
+          img.draggable = false
+          img.addEventListener('click', (e) => {
+            if (grid.dataset.mode === 'original') return
+            const rect = img.getBoundingClientRect()
+            const scale = Math.max(rect.width / img.naturalWidth, rect.height / img.naturalHeight)
+            const [x, y] = positions.get(pic.no).split(' ').map(parseFloat)
+            const focus = (px, box, full, current) => (100 * (px + ((full - box) * current) / 100)) / full
+            frame(
+              pic.no,
+              pair,
+              focus(e.clientX - rect.left, rect.width, img.naturalWidth * scale, x),
+              focus(e.clientY - rect.top, rect.height, img.naturalHeight * scale, y),
+            )
+          })
+          build('b', build('span', shot), '', title.value)
+        }
+        const row = build('div', article, 'line')
+        build('div', row, 'num', String(pic.no).padStart(2, '0'))
+        const details = build('div', row, 'details')
+        const credit = build('div', details, 'credit')
+        if (pic.page) link(credit, pic.photographer || 'View photo page', pic.page)
+        else credit.textContent = pic.filename
+        const more = build('div', details, 'info')
+        if (pic.width && pic.height) build('div', more, '', pic.width + ' × ' + pic.height + '  ·')
+        if (pic.terms) link(more, pic.license, pic.terms)
+        else build('div', more, '', pic.license)
+        if (pic.original) link(more, 'Full size', pic.original)
+        const pick = build('button', row, 'pick', 'Pick')
+        pick.setAttribute('aria-pressed', 'false')
+        pick.addEventListener('click', () => {
+          if (choices.has(pic.no)) choices.delete(pic.no)
+          else choices.add(pic.no)
+          pick.setAttribute('aria-pressed', String(choices.has(pic.no)))
+          pick.textContent = choices.has(pic.no) ? '✓ Picked' : 'Pick'
+          update()
+        })
+      }
+      $('#reset').onclick = () =>
+        grid.querySelectorAll('.pair').forEach((pair, i) => frame(i + 1, pair, 50, 50))
+      for (const btn of $('#layouts').children)
+        btn.onclick = () => {
+          for (const sibling of $('#layouts').children)
+            sibling.setAttribute('aria-pressed', String(sibling === btn))
+          grid.dataset.mode = btn.dataset.mode
+        }
+      download.onclick = () => {
+        const items = board.pictures
+          .filter((pic) => choices.has(pic.no))
+          .map(({ data, ...pic }) => ({ ...pic, objectPosition: positions.get(pic.no) }))
+        const blob = new Blob(
+          [
+            JSON.stringify(
+              { ...board, headline: title.value, align: grid.dataset.side, pictures: items },
+              null,
+              2,
+            ) + '\n',
+          ],
+          { type: 'application/json' },
+        )
+        const a = document.createElement('a')
+        a.href = URL.createObjectURL(blob)
+        a.download = 'photo-picks.json'
+        a.click()
+        setTimeout(() => URL.revokeObjectURL(a.href), 2000)
+      }
+    </script>
+  </body>
+</html>
